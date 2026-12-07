@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>داشبورد التاجر</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f4f6fa;margin:0;color:#222}
+.wrap{max-width:620px;margin:0 auto;padding:16px}
+.top{background:#fff;border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.top h1{font-size:18px;margin:0}
+.top .sub{font-size:13px;color:#666}
+.logout{background:#fff;border:1px solid #ddd;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px}
+.tabs{display:flex;gap:6px;margin:14px 0;overflow-x:auto}
+.tab{flex:1;min-width:max-content;background:#fff;border:1px solid #dde1ea;border-radius:10px;padding:10px 8px;cursor:pointer;font-size:14px;font-weight:600;color:#444}
+.tab.active{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.panel{display:none;background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.panel.active{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{border:1px solid #e3e6ee;border-radius:10px;padding:12px}
+.box .k{font-size:12px;color:#777}
+.box .v{font-size:20px;font-weight:700;margin-top:4px}
+.big-code{font-size:34px;letter-spacing:6px;color:#1a73e8;font-weight:700;text-align:center}
+.bar{height:10px;background:#eef1f6;border-radius:6px;overflow:hidden;margin-top:8px}
+.bar div{height:100%;background:#1a73e8}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700}
+.b-active{background:#e6f4ea;color:#188038}
+.b-paused{background:#fef7e0;color:#b06000}
+.b-suspended{background:#fce8e6;color:#d93025}
+.sec{margin-top:6px}
+.sec h3{font-size:15px;margin:14px 0 6px}
+textarea,input[type=text],select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-family:inherit;font-size:14px}
+textarea{min-height:90px;resize:vertical}
+.btn{background:#1a73e8;color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;font-weight:600;font-size:14px}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.file{display:inline-block}
+input[type=file]{display:none}
+.file-name{font-size:13px;color:#555;margin-top:6px;direction:ltr;text-align:right}
+.hint{font-size:12px;color:#777;margin-top:4px}
+.item{padding:10px 0;border-bottom:1px dashed #eee;font-size:14px}
+.row{display:flex;align-items:center;gap:8px}
+.num{color:#1a73e8;font-weight:700;min-width:26px}
+.txt{flex:1;word-break:break-word}
+.kw{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.kw span{background:#eef4fe;color:#1a73e8;border-radius:10px;padding:2px 8px;font-size:12px}
+.del{background:#fff;color:#d93025;border:1px solid #f1b3ad;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px}
+.del:disabled{opacity:.5;cursor:wait}
+.empty{font-size:13px;color:#999;padding:8px 0}
+.note{font-size:13px;color:#666;background:#f7f9fc;border-radius:8px;padding:12px;line-height:1.8}
+#log{margin-top:14px;font-size:13px;line-height:1.7}
+.ok{color:#188038}.err{color:#d93025}.busy{color:#555}
+@media (max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1 id="store-name">...</h1>
+      <div class="sub">كودك: <b id="store-code">---</b></div>
+    </div>
+    <button class="logout" id="logout">خروج</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="t1">الكود والحصة</button>
+    <button class="tab" data-tab="t2">الإضافة</button>
+    <button class="tab" data-tab="t3">سجل الزبائن</button>
+  </div>
+
+  <!-- التبويب 1 -->
+  <div class="panel active" id="t1">
+    <div class="big-code" id="big-code">---</div>
+    <div class="grid" style="margin-top:16px">
+      <div class="box">
+        <div class="k">الحالة</div>
+        <div class="v"><span class="badge" id="status-badge">---</span></div>
+      </div>
+      <div class="box">
+        <div class="k">نوع الخطة</div>
+        <div class="v" id="plan-type">---</div>
+      </div>
+      <div class="box" style="grid-column:1/-1">
+        <div class="k">الردود المستخدمة</div>
+        <div class="v"><span id="used">0</span> من <span id="quota">0</span></div>
+        <div class="bar"><div id="bar-fill" style="width:0%"></div></div>
+      </div>
+      <div class="box" style="grid-column:1/-1">
+        <div class="k">تاريخ الانتهاء</div>
+        <div class="v" id="expires" style="font-size:16px">---</div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:16px">
+      أرسل هذا الكود لزبائنك، ليكتبوه للبوت ويحصلوا على ردودك.
+    </div>
+  </div>
+
+  <!-- التبويب 2: الإضافة -->
+  <div class="panel" id="t2">
+    <div class="sec">
+      <h3>➕ إضافة رد</h3>
+
+      <input type="text" id="kw-input" placeholder="مثال: سلام، مرحبا، السلام عليكم">
+      <div class="hint">اكتب الكلمات مفصولة بفاصلة. أي كلمة منها ستحصل على هذا الرد.</div>
+
+      <select id="reply-kind" style="margin-top:12px">
+        <option value="text">نص</option>
+        <option value="audio">صوت</option>
+        <option value="image">صورة</option>
+        <option value="video">فيديو</option>
+      </select>
+
+      <div id="text-box" style="margin-top:12px">
+        <textarea id="reply-text" maxlength="1000" placeholder="اكتب الرد النصي هنا"></textarea>
+      </div>
+
+      <div id="media-box" style="margin-top:12px;display:none">
+        <label class="btn file" for="media-files">اختر ملفاً أو أكثر</label>
+        <input type="file" id="media-files" multiple>
+        <div class="file-name" id="file-name">لم تُختر ملفات</div>
+        <div class="hint" id="media-hint">
+          ملف واحد يُحفظ كرد عادي. أكثر من ملف يُحفظ كرد واحد يُرسل بالترتيب (حتى 10 ملفات، والحد 4 ميغابايت لكل ملف).
+        </div>
+      </div>
+
+      <div style="text-align:left;margin-top:12px">
+        <button class="btn" id="btn-reply">حفظ الرد</button>
+      </div>
+      <div id="log"></div>
+    </div>
+
+    <div class="sec">
+      <h3>📋 ردودك</h3>
+      <div id="list-replies"></div>
+    </div>
+  </div>
+
+  <!-- التبويب 3 -->
+  <div class="panel" id="t3">
+    <div class="note">
+      هنا ستظهر أرقام الزبائن الذين راسلوا البوت، وعدد مرات الرد عليهم.
+      سيتم تفعيلها بعد تجهيز تسجيل الرسائل.
+    </div>
+  </div>
+
+</div>
+
+<script>
+const phone = localStorage.getItem('merchant_phone');
+if (!phone) location.href = '/login.html';
+
+let merchant = null;
+let replies = [];
+const LIMIT = 4 * 1024 * 1024;
+const ALBUM_MAX = 10;
+const KIND_LABEL = { text: 'نص', audio: 'صوت', image: 'صورة', video: 'فيديو', album: 'ألبوم' };
+const ACCEPT = { audio: 'audio/*', image: 'image/*', video: 'video/*' };
+
+const $ = id => document.getElementById(id);
+const log = $('log');
+
+function addLine(text, cls) {
+  const d = document.createElement('div');
+  d.className = cls || '';
+  d.textContent = text;
+  log.prepend(d);
+  return d;
+}
+
+function emptyRow(box, msg) {
+  const e = document.createElement('div');
+  e.className = 'empty';
+  e.textContent = msg;
+  box.appendChild(e);
+}
+
+/* ---------- التبويبات ---------- */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.tab).classList.add('active');
+  });
+});
+
+$('logout').addEventListener('click', () => {
+  localStorage.removeItem('merchant_phone');
+  location.href = '/login.html';
+});
+
+/* ---------- التبويب 1 ---------- */
+function renderInfo() {
+  const m = merchant;
+  $('store-name').textContent = m.name;
+  $('store-code').textContent = m.merchant_code;
+  $('big-code').textContent = m.merchant_code;
+
+  const badge = $('status-badge');
+  const labels = { active: 'فعّال', paused: 'متوقف مؤقتاً', suspended: 'موقوف' };
+  badge.textContent = labels[m.status] || m.status;
+  badge.className = 'badge b-' + (m.status || 'active');
+
+  $('plan-type').textContent = m.plan === 'paid' ? 'مدفوعة' : 'تجريبية';
+
+  const quota = Number(m.replies_quota || 0);
+  const used = Number(m.replies_used || 0);
+  $('quota').textContent = quota;
+  $('used').textContent = used;
+  const pct = quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0;
+  $('bar-fill').style.width = pct + '%';
+
+  $('expires').textContent = m.plan_expires_at
+    ? new Date(m.plan_expires_at).toLocaleDateString('ar')
+    : 'بدون تاريخ انتهاء';
+}
+
+/* ---------- التبويب 2: الإضافة ---------- */
+function toggleReplyInputs() {
+  const kind = $('reply-kind').value;
+  const isText = kind === 'text';
+  $('text-box').style.display = isText ? 'block' : 'none';
+  $('media-box').style.display = isText ? 'none' : 'block';
+  if (!isText) $('media-files').accept = ACCEPT[kind];
+  $('media-files').value = '';
+  $('file-name').textContent = 'لم تُختر ملفات';
+}
+
+$('media-files').addEventListener('change', () => {
+  const files = Array.from($('media-files').files);
+  if (files.length > ALBUM_MAX) {
+    addLine('✗ الحد الأقصى ' + ALBUM_MAX + ' ملفات في الرد الواحد', 'err');
+    $('media-files').value = '';
+    $('file-name').textContent = 'لم تُختر ملفات';
+    return;
+  }
+  if (files.length === 0) {
+    $('file-name').textContent = 'لم تُختر ملفات';
+  } else if (files.length === 1) {
+    $('file-name').textContent = files[0].name;
+  } else {
+    $('file-name').textContent = files.length + ' ملفات مختارة';
+  }
+});
+
+function renderReplies() {
+  const box = $('list-replies');
+  box.innerHTML = '';
+  if (replies.length === 0) return emptyRow(box, 'لا توجد ردود بعد');
+
+  replies.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'item';
+
+    const kw = document.createElement('div');
+    kw.className = 'kw';
+    (r.keywords || []).forEach(k => {
+      const s = document.createElement('span');
+      s.textContent = k;
+      kw.appendChild(s);
+    });
+
+    const bottom = document.createElement('div');
+    bottom.className = 'row';
+
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = (i + 1) + '.';
+
+    const label = document.createElement('span');
+    label.className = 'txt';
+    if (r.kind === 'text') {
+      label.textContent = 'نص: ' + r.content;
+    } else if (r.kind === 'album') {
+      label.textContent = 'ألبوم: ' + (r.media_ids || []).length + ' ملفات';
+    } else {
+      label.textContent = (KIND_LABEL[r.kind] || r.kind) + ': ملف مرفق';
+    }
+
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.textContent = 'حذف';
+    del.addEventListener('click', () => removeReply(r.id, del));
+
+    bottom.append(num, label, del);
+    row.append(kw, bottom);
+    box.appendChild(row);
+  });
+}
+
+async function loadReplies() {
+  try {
+    const r = await fetch('/api/replies?store=' + encodeURIComponent(merchant.name));
+    const d = await r.json().catch(() => ({}));
+    replies = Array.isArray(d.items) ? d.items : [];
+  } catch (e) { replies = []; }
+  renderReplies();
+}
+
+// رفع ملف واحد وإرجاع معرّفه من جدول media_files
+async function uploadMedia(file, kind) {
+  const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+  let res;
+  try {
+    res = await fetch('/api/upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': file.type || 'application/octet-stream',
+        'X-Store-Name': encodeURIComponent(merchant.name),
+        'X-Media-Kind': kind,
+        'X-File-Ext': ext,
+        'X-Original-Name': encodeURIComponent(file.name)
+      },
+      body: file
+    });
+  } catch (e) {
+    throw new Error('تعذر الاتصال بالسيرفر');
+  }
+  const text = await res.text();
+  let data = {};
+  try { data = JSON.parse(text); } catch { data = { raw: text.slice(0, 200) }; }
+  if (!res.ok) throw new Error(data.error || data.step || ('HTTP ' + res.status));
+
+  const lr = await fetch('/api/media?store=' + encodeURIComponent(merchant.name));
+  const ld = await lr.json().catch(() => ({}));
+  const found = (ld.items || []).find(m => m.storage_path === data.path);
+  if (!found) throw new Error('تعذر العثور على الملف بعد رفعه');
+  return found.id;
+}
+
+async function saveReply() {
+  const btn = $('btn-reply');
+  const keywords = $('kw-input').value.trim();
+  const kind = $('reply-kind').value;
+
+  if (!keywords) return addLine('✗ اكتب كلمة واحدة على الأقل', 'err');
+
+  const payload = { store: merchant.name, keywords, kind };
+  const files = Array.from($('media-files').files);
+
+  if (kind === 'text') {
+    const content = $('reply-text').value.trim();
+    if (!content) return addLine('✗ اكتب نص الرد', 'err');
+    payload.content = content;
+  } else {
+    if (files.length === 0) return addLine('✗ اختر ملفاً أولاً', 'err');
+    if (files.length > ALBUM_MAX) return addLine('✗ الحد الأقصى ' + ALBUM_MAX + ' ملفات', 'err');
+    for (const f of files) {
+      if (f.size > LIMIT) return addLine('✗ ' + f.name + ': الحجم أكبر من 4 ميغابايت', 'err');
+    }
+  }
+
+  btn.disabled = true;
+  try {
+    if (kind !== 'text') {
+      const ids = [];
+      for (const f of files) {
+        const line = addLine('… جاري رفع ' + f.name, 'busy');
+        ids.push(await uploadMedia(f, kind));
+        line.className = 'ok';
+        line.textContent = '✓ ' + f.name;
+      }
+
+      if (ids.length === 1) {
+        payload.media_id = ids[0];
+      } else {
+        payload.kind = 'album';
+        payload.media_ids = ids;
+      }
+    }
+
+    const r = await fetch('/api/replies', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+
+    $('kw-input').value = '';
+    $('reply-text').value = '';
+    $('media-files').value = '';
+    $('file-name').textContent = 'لم تُختر ملفات';
+    await loadReplies();
+    addLine('✓ تم حفظ الرد', 'ok');
+  } catch (e) {
+    addLine('✗ فشل الحفظ: ' + e.message, 'err');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function removeReply(id, btn) {
+  if (!confirm('حذف هذا الرد نهائياً؟')) return;
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/replies', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    replies = replies.filter(x => x.id !== id);
+    renderReplies();
+    addLine('🗑 تم حذف الرد', 'ok');
+  } catch (e) {
+    btn.disabled = false;
+    addLine('✗ فشل الحذف: ' + e.message, 'err');
+  }
+}
+
+$('reply-kind').addEventListener('change', toggleReplyInputs);
+$('btn-reply').addEventListener('click', saveReply);
+
+/* ---------- البداية ---------- */
+async function init() {
+  try {
+    const r = await fetch('/api/merchant?phone=' + encodeURIComponent(phone));
+    if (!r.ok) { localStorage.removeItem('merchant_phone'); location.href = '/login.html'; return; }
+    merchant = await r.json();
+  } catch (e) {
+    alert('تعذر تحميل بيانات الحساب');
+    return;
+  }
+
+  renderInfo();
+  if (merchant.status !== 'active') {
+    addLine('⚠ حسابك موقوف حالياً، تواصل مع الإدارة', 'err');
+  }
+  toggleReplyInputs();
+  await loadReplies();
+}
+
+init();
+</script>
+</body>
+</html>
